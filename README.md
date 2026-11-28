@@ -145,3 +145,7 @@ Put it in a module under `plexdoctor/checks/` that `run_checks` imports. Tests: 
   `diagnose` turns debug logging on temporarily (Plex needs a restart to turn it fully off again).
 - Plex Doctor doesn't repair a corrupted database itself; it detects corruption and points to the repair procedure.
 - Moving or renaming media files is offered only where the fix is unambiguous; everything else is listed as manual.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
