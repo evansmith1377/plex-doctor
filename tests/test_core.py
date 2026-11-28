@@ -80,6 +80,15 @@ class LogTests(unittest.TestCase):
     def test_loudness_items(self):
         self.assertEqual(self.logs.failing_loudness_items()["635830"], 1)
 
+    def test_debug_only_counts_since_last_start(self):
+        # The fixture's only DEBUG line (Nov 23) predates the Nov 25 restart: debug is off now.
+        self.assertFalse(logs_fixture().debug_enabled())
+        banner = START.split(" - ", 1)[1]
+        still = PlexLogs({"Plex Media Server.log": "\n".join([
+            L("Nov 25, 2026 12:34:01.151", "INFO", banner), L("Nov 25, 2026 12:34:03.000", "INFO", "Running migrations. (EPG 0)"),
+            L("Nov 25, 2026 12:40:00.000", "DEBUG", "Request: GET /library")])})
+        self.assertTrue(still.debug_enabled())
+
     def test_normalize(self):
         self.assertEqual(normalize("[Req#3a] Held transaction for too long (D:\\a.cpp:522): 0.140625 seconds"),
                          "Held transaction for too long (D:\\a.cpp:N): N seconds")

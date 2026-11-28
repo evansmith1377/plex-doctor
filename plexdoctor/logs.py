@@ -70,7 +70,11 @@ class PlexLogs:
         return len(self.grep(pattern, level))
 
     def debug_enabled(self) -> bool:
-        return any(l.level == "DEBUG" for l in self.lines[-5000:])
+        """Is Plex writing DEBUG lines now? Only lines since the latest start count: debug output from before a
+        restart stays in the rotated logs for hours and says nothing about the current setting."""
+        starts = self.starts()
+        recent = [l for l in self.lines if l.ts >= starts[-1][0]] if starts else self.lines
+        return any(l.level == "DEBUG" for l in recent[-5000:])
 
     # ------------------------------------------------------------ server lifecycle
     def starts(self) -> List[Tuple[datetime, str, str]]:
