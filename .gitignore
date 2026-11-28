@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+plexdoctor-report-*.html
+*.json.report
+.venv/
+plexdoctor.new/
+plexdoctor.old/
+.plexdoctor-commit
+client-id
