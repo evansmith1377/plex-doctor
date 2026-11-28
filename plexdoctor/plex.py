@@ -98,7 +98,12 @@ class PlexServer:
 
     @property
     def machine_id(self) -> str:
-        return self.root.get("machineIdentifier", "")
+        # Needed before sign-in (to pick this server's token from plex.tv), when '/' still answers 401.
+        # /identity answers without a token.
+        if self._root is not None:
+            return self._root.get("machineIdentifier", "")
+        ident = self.request("GET", "/identity", timeout=10).xml()
+        return ident.get("machineIdentifier", "") if ident is not None else ""
 
     @property
     def host(self) -> str:

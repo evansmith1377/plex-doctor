@@ -93,11 +93,16 @@ def connect(url: str, args, cfg: Config) -> Optional[PlexServer]:
     elif choice == 1:
         srv.token = ask_text("Token")
     if srv.token and srv.is_authorized():
+        say("Connected to %s (%s)" % (srv.name, srv.url), "green")
         if ask_yes_no("Save this token in %s for next time?" % cfg.path, True):
             cfg.remember_server(url, token=srv.token)
             cfg.save()
         return srv
-    say("Still not authorized.", "red")
+    if choice == 0 and srv.token:
+        say("Signed in, but that Plex account has no access to this server. Sign in with the server owner's "
+            "account (or one the server is shared with), or paste a token.", "red")
+    else:
+        say("Still not authorized.", "red")
     return None
 
 

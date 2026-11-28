@@ -118,6 +118,16 @@ class HelperTests(unittest.TestCase):
                 with mock.patch("builtins.input", side_effect=answers):
                     self.assertEqual(util.ask_name("Folder", "Proposed (2009)"), expected)
 
+    def test_machine_id_works_before_sign_in(self):
+        # A server that requires sign-in answers 401 on '/', but /identity is open (needed to pick the token).
+        from plexdoctor.plex import PlexServer
+        from plexdoctor.util import HttpResult
+        srv = PlexServer("http://192.168.1.10:32400")
+        srv.request = lambda m, path, *a, **k: (
+            HttpResult(200, b'<MediaContainer machineIdentifier="abc123"/>', {}) if path == "/identity"
+            else HttpResult(401, b"", {}))
+        self.assertEqual(srv.machine_id, "abc123")
+
     def test_set_prefs_rejects_unknown_setting(self):
         from plexdoctor.plex import PlexServer
         srv = PlexServer.__new__(PlexServer)
