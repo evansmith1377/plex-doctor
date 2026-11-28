@@ -104,6 +104,9 @@ def loudness_failures(ctx: Context) -> List[Finding]:
 
 @check("media.transcode_formats", "Media", "Formats that force transcoding on TVs and streaming sticks")
 def transcode_formats(ctx: Context) -> List[Finding]:
+    from .clients import TV_KINDS
+    if any(p.kind in TV_KINDS for p in ctx.players):
+        return []     # clients.format_support reports this per device instead
     counts: Dict[str, int] = {}
     for s in ctx.sections:
         if s.get("type") not in ("movie", "show"):

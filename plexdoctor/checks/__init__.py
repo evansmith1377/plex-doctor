@@ -89,11 +89,10 @@ class Context:
     @property
     def players(self):
         if "players" not in self.cache:
-            from ..discovery import gdm_search, roku_search
+            from ..discovery import gdm_search
+            from ..players import find_players
             _servers, gdm_players = gdm_search(timeout=2)
-            rokus = roku_search()
-            seen = {p.address for p in rokus}
-            self.cache["players"] = rokus + [p for p in gdm_players if p.address not in seen]
+            self.cache["players"] = find_players(gdm_players)
         return self.cache["players"]
 
     @property

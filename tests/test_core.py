@@ -354,6 +354,106 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(srv.pref("LanNetworksBandwidth"), "192.168.1.0/24")
 
 
+class PlayerTests(unittest.TestCase):
+    """TV / streaming-device detection, from recorded device answers."""
+
+    def _http(self, routes):
+        from plexdoctor.util import HttpResult
+
+        def fake(method, url, **k):
+            for frag, body in routes.items():
+                if frag in url:
+                    return HttpResult(200, body.encode(), {})
+            return HttpResult(0, b"", {})
+        return fake
+
+    def test_classify_families(self):
+        from plexdoctor.players import classify
+        cases = [
+            ({"manufacturer": "Amazon", "modelName": "AFTMM", "friendlyName": "Kitchen Fire TV"}, "firetv"),
+            ({"manufacturer": "Google Inc.", "modelName": "Eureka Dongle", "friendlyName": "Den"}, "cast"),
+            ({"manufacturer": "Samsung Electronics", "modelName": "QN65Q80BAFXZA", "friendlyName": "[TV] Samsung Q80"}, "samsung"),
+            ({"manufacturer": "LG Electronics", "modelName": "LG Smart TV", "friendlyName": "[LG] webOS TV"}, "lg"),
+            ({"manufacturer": "Sony Corporation", "modelName": "BRAVIA XR-65A80J", "friendlyName": "BRAVIA"}, "tv"),
+            ({"manufacturer": "Sonos, Inc.", "modelName": "Sonos Amp", "friendlyName": "Sonos Amp"}, ""),
+            ({"manufacturer": "Signify", "modelName": "Philips hue bridge 2015", "friendlyName": "Hue Bridge"}, ""),
+            ({"manufacturer": "Synology", "modelName": "DS1815+", "friendlyName": "NAS"}, ""),
+        ]
+        for desc, fam in cases:
+            self.assertEqual(classify(desc), fam, desc)
+        self.assertEqual(classify({"manufacturer": "Roku", "modelName": "4850X"}, "Roku/16.0.4 UPnP/1.0"), "roku")
+
+    def test_fire_tv_stick_limits_and_adapter(self):
+        from plexdoctor.players import build_player
+        p = build_player("192.168.1.50", "firetv", {"friendlyName": "Kids Fire TV", "modelName": "AFTT",
+                                                    "location": "http://192.168.1.50:60000/upnp/dev/x/desc"})
+        self.assertEqual((p.kind, p.product), ("firetv", "Fire TV Stick (2nd gen)"))
+        self.assertEqual(p.extra["supports_ethernet"], "adapter")
+        self.assertEqual(p.extra["limits"], "4k,hevc")
+        self.assertEqual(p.extra["probe_port"], "60000")
+
+    def test_samsung_reports_wired_or_wireless(self):
+        from unittest import mock
+        from plexdoctor import players
+        api = '{"device": {"name": "Living Room TV", "modelName": "QN65Q80B", "networkType": "wireless"}}'
+        with mock.patch.object(players, "http", self._http({":8001/api/v2/": api})):
+            p = players.build_player("192.168.1.60", "samsung", {"friendlyName": "[TV] Samsung", "location": "http://192.168.1.60:9197/dmr"})
+        self.assertEqual((p.name, p.extra["network_type"], p.extra["supports_ethernet"]), ("Living Room TV", "wifi", "true"))
+
+    def test_chromecast_and_cast_built_in_tv(self):
+        from unittest import mock
+        from plexdoctor import players
+        cc = '{"name": "Den Chromecast", "ethernet_connected": false, "signal_level": -71, "device_info": {"model_name": "Chromecast", "manufacturer": "Google Inc."}}'
+        with mock.patch.object(players, "http", self._http({":8008/setup/eureka_info": cc})):
+            p = players.build_player("192.168.1.70", "cast", {"friendlyName": "Den", "modelName": "Eureka Dongle"})
+        self.assertEqual((p.kind, p.extra["network_type"], p.extra["signal_dbm"], p.extra["limits"]), ("cast", "wifi", "-71", "4k,hevc"))
+        tv = '{"name": "Bedroom TV", "ethernet_connected": true, "device_info": {"model_name": "BRAVIA 4K", "manufacturer": "Sony"}}'
+        with mock.patch.object(players, "http", self._http({":8008/setup/eureka_info": tv})):
+            p = players.build_player("192.168.1.71", "tv", {"friendlyName": "BRAVIA", "manufacturer": "Sony Corporation",
+                                                            "modelName": "BRAVIA XR-65A80J", "location": "http://192.168.1.71:8008/ssdp/device-desc.xml"})
+        self.assertEqual((p.extra["network_type"], p.extra["supports_ethernet"]), ("ethernet", "true"))
+
+    def test_roku_tv_named_after_maker(self):
+        from unittest import mock
+        from plexdoctor import players
+        info = ("<device-info><user-device-name>Basement TV</user-device-name><model-name>TCL 55S455</model-name>"
+                "<is-tv>true</is-tv><vendor-name>TCL</vendor-name><network-type>wifi</network-type>"
+                "<supports-ethernet>true</supports-ethernet></device-info>")
+        with mock.patch.object(players, "http", self._http({":8060/query/device-info": info})):
+            p = players.roku_info("192.168.1.80")
+        self.assertEqual((p.product, p.extra["network_type"]), ("TCL Roku TV", "wifi"))
+
+    def _player(self, kind, product, **extra):
+        from plexdoctor.discovery import FoundPlayer
+        return FoundPlayer("192.168.1.9", product, product, kind, extra)
+
+    def test_wifi_players_flags_weak_signal_and_adapters(self):
+        srv = FakeServer({})
+        ctx = Context(srv, Config(Path("does-not-exist.json")), None, log=lambda *_: None)
+        ctx.cache["players"] = [self._player("cast", "Chromecast", family="cast", network_type="wifi", signal_dbm="-74", supports_ethernet="adapter"),
+                                self._player("roku", "Roku Ultra", family="roku", network_type="wifi", supports_ethernet="true"),
+                                self._player("smarttv", "LG TV", family="lg", network_type="", supports_ethernet="true")]
+        ctx.cache["logs"] = None
+        titles = [f.title for f in run_checks(ctx, only=["clients.wifi_players"])]
+        self.assertTrue(any("weak Wi-Fi" in t for t in titles))
+        self.assertTrue(any("adapter" in t for t in titles))
+        self.assertTrue(any("Ethernet port" in t for t in titles))
+        self.assertTrue(any("don't report" in t for t in titles))
+
+    def test_format_support_matches_library(self):
+        class Srv(FakeServer):
+            def section_count(self, key, t=None, flt=None):
+                return {"hevc": 12, "dca": 3}.get((flt or {}).get("videoCodec") or (flt or {}).get("audioCodec"), 0)
+        srv = Srv({}, ['<Directory key="1" type="movie"/>'])
+        ctx = Context(srv, Config(Path("does-not-exist.json")), None, log=lambda *_: None)
+        ctx.cache["players"] = [self._player("firetv", "Fire TV Stick (2nd gen)", family="firetv", limits="4k,hevc")]
+        ctx.cache["logs"] = None
+        f = {x.title: x for x in run_checks(ctx, only=["clients.format_support"])}
+        self.assertIn("12 items with HEVC (H.265) video will transcode on 1 device(s)", f)
+        self.assertEqual(f["12 items with HEVC (H.265) video will transcode on 1 device(s)"].severity, "warning")
+        self.assertIn("3 items with DTS audio will transcode on 1 device(s)", f)
+
+
 class UpdateTests(unittest.TestCase):
     def setUp(self):
         import tempfile

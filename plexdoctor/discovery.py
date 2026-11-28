@@ -1,4 +1,4 @@
-"""Find Plex Media Servers and Plex/Roku players on the local network.
+"""Find Plex Media Servers and Plex players (GDM) on the local network. TVs/streaming devices: see players.py.
 
 Order: GDM broadcast (what Plex apps use) -> TCP scan of local /24 subnets -> manual URLs from config.
 """
@@ -32,7 +32,7 @@ class FoundPlayer:
     address: str
     name: str
     product: str = ""
-    kind: str = ""              # "plex-player" or "roku"
+    kind: str = ""              # "plex-player", "roku", "firetv", "cast" or "smarttv"
     extra: Dict[str, str] = field(default_factory=dict)
 
 
@@ -115,50 +115,6 @@ def scan_subnets(subnets: List[str], port: int = 32400, workers: int = 128) -> L
                     s.sources = ["scan"]
                     found.append(s)
     return found
-
-
-def roku_search(timeout: float = 3) -> List[FoundPlayer]:
-    """SSDP search for Roku devices, then read their names/network details via the Roku ECP API."""
-    msg = ("M-SEARCH * HTTP/1.1\r\nHost: 239.255.255.250:1900\r\nMan: \"ssdp:discover\"\r\n"
-           "ST: roku:ecp\r\nMX: 2\r\n\r\n").encode()
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(0.3)
-    locations = set()
-    try:
-        sock.bind((local_ipv4() or "", 0))
-        for _ in range(2):
-            sock.sendto(msg, ("239.255.255.250", 1900))
-        end = time.time() + timeout
-        while time.time() < end:
-            try:
-                data, _ = sock.recvfrom(4096)
-            except socket.timeout:
-                continue
-            for line in data.decode("utf-8", "replace").split("\r\n"):
-                if line.lower().startswith("location:"):
-                    locations.add(line.split(":", 1)[1].strip())
-    except OSError:
-        pass
-    finally:
-        sock.close()
-    players = []
-    for loc in sorted(locations):
-        r = http("GET", loc.rstrip("/") + "/query/device-info", timeout=3)
-        root = r.xml()
-        if root is None:
-            continue
-        g = lambda k: (root.findtext(k) or "")
-        addr = loc.split("//", 1)[1].split(":", 1)[0]
-        model = g("model-name")
-        players.append(FoundPlayer(addr, g("user-device-name") or g("friendly-device-name") or addr,
-                                   model if model.lower().startswith("roku") else "Roku " + model, "roku", {
-                                       "network_type": g("network-type"),
-                                       "supports_ethernet": g("supports-ethernet"),
-                                       "model_number": g("model-number"),
-                                       "software": g("software-version"),
-                                       "power_mode": g("power-mode"),
-                                   }))
-    return players
 
 
 def default_subnets() -> List[str]:

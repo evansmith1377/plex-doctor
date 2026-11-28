@@ -12,7 +12,8 @@ from typing import List, Optional
 from . import __version__
 from .checks import Context, Finding, run_checks
 from .config import Config
-from .discovery import discover_servers, gdm_search, roku_search
+from .discovery import discover_servers, gdm_search
+from .players import find_players
 from .hostaccess import detect as detect_host
 from .plex import PlexServer, local_token, pin_login, server_token_from_account
 from .report import print_summary, to_html, to_json
@@ -130,16 +131,13 @@ def cmd_discover(cfg: Config) -> int:
     say("Plex Media Servers:", "bold")
     for s in discover_servers(cfg.get("scan_subnets", [])):
         say("  %-28s %-24s v%s  [%s]" % (s.name or "?", s.url, s.version, "+".join(s.sources)))
-    say("Players:", "bold")
-    _, players = gdm_search()
-    rokus = roku_search()
-    seen = set()
-    for p in rokus + players:
-        if p.address in seen:
-            continue
-        seen.add(p.address)
+    say("Players (TVs, streaming devices, Plex apps):", "bold")
+    _, gdm_players = gdm_search()
+    for p in find_players(gdm_players):
         net = p.extra.get("network_type", "")
-        say("  %-15s %-26s %s %s" % (p.address, p.name, p.product, ("[%s]" % net) if net else ""))
+        if net == "wifi" and p.extra.get("signal_dbm"):
+            net += " %s dBm" % p.extra["signal_dbm"]
+        say("  %-15s %-26s %-34s %s" % (p.address, p.name[:26], p.product[:34], ("[%s]" % net) if net else "[network: unknown]"))
     return 0
 
 

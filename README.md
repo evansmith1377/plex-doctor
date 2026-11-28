@@ -46,7 +46,7 @@ Every run first checks GitHub for a newer version, installs it, and restarts its
 | Find servers | GDM broadcast (what Plex apps use), then a TCP scan of your /24 subnet | `--server http://IP:32400`, or `servers[].url` / `scan_subnets` in the config |
 | Sign in | 1) no sign-in needed (device is in *allowedNetworks*) 2) token of the Plex server on this machine (Windows registry / Preferences.xml) 3) plex.tv PIN sign-in in your browser (Plex Doctor never sees your password) | `--token`, `PLEX_TOKEN` env var, or `servers[].token` |
 | File-level access | Detects when it's running on the server itself | `--host-dir <path>` (local or `\\server\share\...`), `--ssh user@host` (Synology/Linux), or `servers[].host` |
-| Find players | GDM + Roku SSDP/ECP | `trusted_devices` for the allowedNetworks fix |
+| Find players | GDM + one SSDP/DIAL search, then each device's local API (Roku ECP, Cast eureka_info, Samsung API) | `trusted_devices` for the allowedNetworks fix |
 
 Config file: `~/.plexdoctor/config.json` (override with `--config` or `PLEXDOCTOR_CONFIG`). See the docstring in
 `plexdoctor/config.py` for a commented example.
@@ -96,8 +96,13 @@ movies; paths of 255+ characters (folder rename); intro/credits marker coverage;
 audio, broken fragment); damaged audio found by loudness analysis (skips items replaced since); TrueHD/DTS/4K
 content that forces transcoding.
 
-**Clients:** Rokus on Wi-Fi that have an Ethernet port; link latency/loss to players; what's transcoding right now and
-why (codec, subtitles burned in, slower than real time, hardware or CPU).
+**Clients:** finds TVs and streaming devices on the network: Rokus and Roku TVs, Fire TV sticks, boxes and Fire TV
+Edition TVs, Chromecasts and TVs with Chromecast built-in (Google TV, Android TV, Sony, TCL, Hisense, Vizio, NVIDIA
+Shield), Samsung and LG smart TVs, plus any Plex app that announces itself. For each one, where the device will say:
+wired or Wi-Fi, Wi-Fi signal strength, and whether it has an Ethernet port (or takes an adapter). It also measures link
+latency and loss to each device, works out which of your library's formats each device can't play directly (HEVC and
+4K on older sticks and Chromecasts; DTS, TrueHD and image subtitles on most TV apps), and shows what's transcoding right
+now and why.
 
 **Storage (host access):** data-folder breakdown; oversized database `-wal` files (Optimize Database + Clean Bundles,
 only when idle); local backups; free disk space; crash dumps.
