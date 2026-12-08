@@ -142,7 +142,7 @@ def example(ctx: Context):
     return [Finding("network.example", "ok", "All good")]
 ```
 
-Put it in a module under `plexdoctor/checks/` that `run_checks` imports. Tests: `python -m unittest discover -s tests -v`.
+Put it in a module under `plexdoctor/checks/` that `run_checks` imports. Tests: `python -m unittest discover -s tests -v`; CI runs them on Python 3.8 (Linux) and 3.13 (Windows) for every pull request.
 
 ## Limits
 

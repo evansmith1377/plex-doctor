@@ -1,0 +1,43 @@
+name: CI
+
+# Runs the unit tests on pull requests and pushes to main. The repo is public,
+# so Actions minutes are free and this isn't gated on RUN_HEAVY_CI.
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # README's floor (DSM 7 ships 3.8). Newer runner images no longer
+          # carry 3.8, so it stays on 22.04.
+          - os: ubuntu-22.04
+            python: "3.8"
+          # Where most people run it, on a current Python.
+          - os: windows-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - run: python -m unittest discover -s tests -v
