@@ -1,0 +1,182 @@
+{
+  "source": "evansmith1377/claude-seed",
+  "commit": "387077129509b088eccc182ee9965a580fc89fb5",
+  "seededAt": "2026-12-10",
+  "capabilities": {
+    "permissions-baseline": {
+      "members": [],
+      "variant": [
+        "python",
+        "powershell-tool"
+      ],
+      "placeholders": {},
+      "adaptations": [
+        "python pack without the pytest, ruff, mypy, pyright, uv, requirements and pip install -e entries (stdlib only, unittest)",
+        "allow the test suite by exact form: Bash(python -m unittest discover -s tests:*), Bash(python3 -m unittest discover -s tests:*), PowerShell(python -m unittest discover -s tests:*), PowerShell(py -m unittest discover -s tests:*)"
+      ],
+      "files": {
+        ".claude/settings.json#autoCompactWindow": "sha256:ad1e2e29fe1631ddf7bedaadffe63c4efd61e6909a1ed0648e7b9645bd27dab5",
+        ".claude/settings.json#permissions": "sha256:2174a07f9e98e0b2d553fd1769048b3e6baf32e9759afbe4de54da7db63a3482",
+        ".claude/README.md": "sha256:35de500155a58e73610712d9a6a82ddb1193aa557e971e65096f5a3f99194709"
+      }
+    },
+    "guard-secrets": {
+      "members": [],
+      "variant": null,
+      "placeholders": {},
+      "adaptations": [
+        "deny .plexdoctor/config.json (holds Plex tokens) and Preferences.xml (Plex's own settings, holds PlexOnlineToken)"
+      ],
+      "files": {
+        ".claude/hooks/guard-secrets.sh": "sha256:6afa269cb62bd7fe228877074015fa4b7e888e0af52b8b32f1f8abaa273ffa3f",
+        ".claude/settings.json#hooks.PreToolUse:.claude/hooks/guard-secrets.sh": "sha256:6d6d4160cccdba5f9e93be0c865ce34f44b212d7c32e39f1d8c4a353d6c12516",
+        ".claude/README.md": "sha256:e7519d147ff0abf3c28ebb476ea4cdb3665f66b82e076a0d2ef68c335c83cf7a"
+      }
+    },
+    "roster-review": {
+      "members": [
+        "code-reviewer",
+        "security-reviewer",
+        "performance-reviewer",
+        "maintainability-reviewer"
+      ],
+      "variant": null,
+      "placeholders": {},
+      "adaptations": [],
+      "files": {
+        ".claude/agents/code-reviewer.md": "sha256:b75a6f57d6623a4c103261d1af76aba7034dbd23a6c81787e2d0bcbb78c2093d",
+        ".claude/agents/security-reviewer.md": "sha256:5450ddfca61ae2c4784cb0ca29e8c2c89323756ea2993c79ac1a0ebe21add241",
+        ".claude/agents/performance-reviewer.md": "sha256:ca07e26f0c07ddb44c3d3985f8248f789a50cf943d77cceee8d2d25478d266b9",
+        ".claude/agents/maintainability-reviewer.md": "sha256:2446bd05c67bb46920e95210c115789296b983e3ff918d9a62f8f8edad7fe855"
+      }
+    },
+    "roster-testing": {
+      "members": [
+        "test-engineer",
+        "qa-explorer"
+      ],
+      "variant": null,
+      "placeholders": {
+        "TEST_COMMAND": "python -m unittest discover -s tests -v"
+      },
+      "adaptations": [],
+      "files": {
+        ".claude/agents/test-engineer.md": "sha256:0e55c33ed3c9223f5ec441a1f44a7693eafc585d69880a5fb5d12696d84a5e97",
+        ".claude/agents/qa-explorer.md": "sha256:de19a305ce83c044e548bcfae0b32ba2b7dee06fb84089b9c349914170ee2940"
+      }
+    },
+    "panel": {
+      "members": [],
+      "variant": null,
+      "placeholders": {},
+      "adaptations": [],
+      "files": {
+        ".claude/skills/panel/SKILL.md": "sha256:6420f6ac800915fa51acd1f01247f686a227b4ee887e63f262443158850f7d73"
+      }
+    },
+    "prompts-workflow": {
+      "members": [
+        "plan-feature",
+        "adr",
+        "triage",
+        "ship-check",
+        "handoff",
+        "catchup",
+        "reflect",
+        "correct"
+      ],
+      "variant": null,
+      "placeholders": {
+        "CHECK_COMMAND": "python -m unittest discover -s tests -v",
+        "TEST_COMMAND": "python -m unittest discover -s tests -v"
+      },
+      "adaptations": [],
+      "files": {
+        ".claude/skills/plan-feature/SKILL.md": "sha256:f4dd8c21ea582a9002f8390e659def18746ce7f5b2e6e12f1cb239318188d290",
+        ".claude/skills/adr/SKILL.md": "sha256:81f2384449bdd4a3919d8791d3248ce2f605e1957f11d1b38012d568053e9a6e",
+        ".claude/skills/triage/SKILL.md": "sha256:21397b35cca3a4531d25c29b1539e6e3946f6ca2876632e7335c65018b767853",
+        ".claude/skills/ship-check/SKILL.md": "sha256:7a3d4e6bb4640b07cd98e725de5d8335fc7e64697f5561f64e31e6753f82a05f",
+        ".claude/skills/handoff/SKILL.md": "sha256:e8dddfc8724da58e62e0fde67c77385ff23513cd8276484af7f86c2d2568eb12",
+        ".claude/skills/catchup/SKILL.md": "sha256:5a6d124529955a85bc886d85dc95c4c38d9f859af5f7df5f0af2bcb38a3045e5",
+        ".claude/skills/reflect/SKILL.md": "sha256:bc40dc7634eb9c7c258b38f5eff50e3f6bd12084bbf2f005c49d045ca15331e3",
+        ".claude/skills/correct/SKILL.md": "sha256:da0ddfee182292f25d81e6552f017b9ceb48b1fe0e95d9fe5c36061a850081f4"
+      }
+    },
+    "steward": {
+      "members": [],
+      "variant": null,
+      "placeholders": {
+        "CHECK_COMMAND": "python -m unittest discover -s tests -v",
+        "MERGE_METHOD": "squash",
+        "FLAKE_POLICY": "the repo's CLAUDE.md, or the owner when it says nothing"
+      },
+      "adaptations": [
+        "owner's-call list drops CSP and headers, audit exceptions and billing (a CLI with no audits and no billing)"
+      ],
+      "files": {
+        ".claude/skills/steward/SKILL.md": "sha256:c248b6acdbc8cca51c669297a38118c209f9e46e8dc5d2162db0dd47d8a72978"
+      }
+    },
+    "github-hygiene": {
+      "members": [
+        "workflow-conventions"
+      ],
+      "variant": null,
+      "placeholders": {},
+      "adaptations": [
+        "runner-pinning bullet dropped: CI builds nothing that ships",
+        "heavy-CI bullet dropped: ci.yml deliberately runs ungated (public repo, free minutes), so no job was gated",
+        "release bullet dropped: no release workflow (main is the release, through self-update)",
+        "ruleset bullet dropped: ruleset member not installed",
+        "retention-days bullet drops the scheduled-purge sentence: artifact-purge not installed"
+      ],
+      "files": {
+        "CLAUDE.md": "sha256:c1b271a34bce0a92a3b1a9d3e0036327e530138e41657dbfe32967d615e05865"
+      }
+    },
+    "claude-md-house-style": {
+      "members": [],
+      "variant": null,
+      "placeholders": {
+        "CHECK_COMMAND": "python -m unittest discover -s tests -v"
+      },
+      "adaptations": [],
+      "files": {
+        "CLAUDE.md": "sha256:9672c3ac84407dd05863b00b1e4b6dc03934f3525365883345e683c543e8c177"
+      }
+    },
+    "security-scanning": {
+      "members": [
+        "codeql",
+        "dependency-review",
+        "secret-scan"
+      ],
+      "variant": null,
+      "placeholders": {},
+      "adaptations": [
+        "CodeQL matrix adds python (build-mode none)"
+      ],
+      "files": {
+        ".github/workflows/codeql.yml": "sha256:e9d4a875b9a403d0a9590fcbfc9dd0de2044d7917a1cbeea5d0fe4c5b1d3d61d",
+        ".github/workflows/dependency-review.yml": "sha256:05673068c17538da800d4f8db11bdb4cfed9ea064bc214467759e2d8da4a7d49",
+        ".github/workflows/secret-scan.yml": "sha256:079a7c892c424f622ab2f52bc4da057780186358049db1dcbbe472a864cbfeac",
+        ".gitleaks.toml": "sha256:a9756895d62b34f6f64a228c42d77df8299093b23e6818586399fe4a9b262892"
+      }
+    }
+  },
+  "skipped": {
+    "github-hygiene/artifact-purge": "no workflow uploads artifacts",
+    "github-hygiene/dependabot": "existing equivalent: .github/dependabot.yml already covers github-actions, and there are no other dependencies (stdlib only)",
+    "github-hygiene/pr-template": "evansmith1377/.github's default PR template already applies",
+    "github-hygiene/ruleset": "not chosen: recommended in the report instead (main is unprotected)",
+    "github-hygiene/repo-settings": "not chosen at seed time",
+    "security-scanning/npm-audit": "no package.json",
+    "security-scanning/nuget-audit": "no .NET projects",
+    "security-scanning/security-settings": "already on: secret scanning, push protection and Dependabot security updates are enabled",
+    "roster-testing/e2e-test-engineer": "no UI or HTTP API (a CLI)",
+    "roster-planning": "not in the chosen tier: a mature single-package CLI",
+    "roster-design": "not in the chosen tier: no UI beyond the CLI and its HTML report",
+    "design-record": "not in the chosen tier: the README and check docstrings carry the design",
+    "stack-windows-automation": "not offered: an interactive CLI, not a scheduled job (tools/credits-backfill is a side tool)"
+  }
+}

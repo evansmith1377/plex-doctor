@@ -1,0 +1,27 @@
+# Fails a PR that adds a dependency with a known vulnerability.
+# Seeded from claude-seed (security-scanning).
+#
+# On a private repo, dependency review is a GitHub Code Security feature, so
+# the job is skipped there until the repo goes public or the repository
+# variable CODE_SECURITY_LICENSED is true. The package audit covers private
+# repos meanwhile.
+name: Dependency review
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  review:
+    if: ${{ !github.event.repository.private || vars.CODE_SECURITY_LICENSED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate

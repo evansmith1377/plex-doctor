@@ -1,0 +1,13 @@
+# gitleaks config for .github/workflows/secret-scan.yml, which reads it from
+# the repo root. Seeded from claude-seed (security-scanning).
+#
+# Allowlist confirmed false positives only. A real secret is rotated, then
+# ignored by fingerprint in .gitleaksignore, never allowlisted here.
+[extend]
+useDefault = true
+
+# Match the exact string, not a path: a path here skips the whole file, even
+# with condition = "AND", so a real key beside a false positive would pass.
+[[allowlists]]
+description = "WebCrypto algorithm names, e.g. in the vendored modern-web-guidance skill"
+regexes = ['''^MLKEM768-X25519$''']
