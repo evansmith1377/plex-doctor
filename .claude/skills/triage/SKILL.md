@@ -16,7 +16,8 @@ comments first.
 
 Turn the report into exact steps. Then reproduce the bug: with a failing test
 (preferred), a script, or by running the app. Record the exact error text.
-Use `python -m unittest discover -s tests -v` to run the suite.
+Use `python -m unittest discover -s tests -v` to run the suite, and the run commands in CLAUDE.md to
+reproduce through the app.
 
 If you can't reproduce it, say so, list what you tried, and give the one or two
 facts that would unblock you (environment, data, version). Then stop. Don't
