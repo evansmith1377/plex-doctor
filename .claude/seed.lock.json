@@ -1,6 +1,6 @@
 {
   "source": "evansmith1377/claude-seed",
-  "commit": "bc0d3856e713efb9a1dd906585332c4e2dcbcfe9",
+  "commit": "43a8a9a6c187568559594ad11faedf4bdbc3e2da",
   "seededAt": "2026-12-10",
   "capabilities": {
     "permissions-baseline": {
@@ -28,7 +28,7 @@
         "deny .plexdoctor/config.json (holds Plex tokens) and Preferences.xml (Plex's own settings, holds PlexOnlineToken)"
       ],
       "files": {
-        ".claude/hooks/guard-secrets.sh": "sha256:6afa269cb62bd7fe228877074015fa4b7e888e0af52b8b32f1f8abaa273ffa3f",
+        ".claude/hooks/guard-secrets.sh": "sha256:7678ac5b976475cb40e89903ab33e8fb40cce0726d2575e732dc89352624fb6d",
         ".claude/settings.json#hooks.PreToolUse:.claude/hooks/guard-secrets.sh": "sha256:6d6d4160cccdba5f9e93be0c865ce34f44b212d7c32e39f1d8c4a353d6c12516",
         ".claude/README.md": "sha256:e7519d147ff0abf3c28ebb476ea4cdb3665f66b82e076a0d2ef68c335c83cf7a"
       }
